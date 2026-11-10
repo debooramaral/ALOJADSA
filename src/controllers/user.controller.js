@@ -92,7 +92,7 @@ const findById = async (req, res) => {
     }
 };
 
-//função adicionada a portir do chatgpt 
+//função adicionada a partir do chatgpt 
 
 const getUserByCPF = async (req, res) => {
     try {

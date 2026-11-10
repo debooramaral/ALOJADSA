@@ -1,9 +1,10 @@
 import express from "express";
 import produtoController from '../controllers/produto.controller.js';
+import { authMiddleware } from '../middlewares/auth.middleware.js';
 
 const route = express.Router()
 
-route.post("/", produtoController.createProduto);
+route.post("/", authMiddleware, produtoController.createProduto);
 route.get("/", produtoController.findAllProdutos);
 route.get("/search", produtoController.searchByNome);
 //Rotas com parametros, deixar separado, pois dá confusão na hora de saber qual 'get' usar

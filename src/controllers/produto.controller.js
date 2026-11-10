@@ -3,9 +3,7 @@ import produtoService from '../services/produto.service.js';
 
 const createProduto = async (req, res) => {
     try {
-        const camposObrigatoriosP = [
-            'nome', 'preço', 'imagem', 'tipo', 'descriçao'
-        ];
+        const camposObrigatoriosP = ['nome', 'preço', 'imagem', 'tipo', 'descriçao'];
 
         //verifica se todos os campos obrigatorios estão presentes
 
