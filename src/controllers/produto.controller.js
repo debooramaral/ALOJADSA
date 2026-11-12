@@ -51,6 +51,82 @@ const findAllProdutos = async (req, res) => {
     }
 };
 
+//Lista de Nome e ID dos Produtos
+const findNomeProdutos = async (req, res) => {
+    try{
+        const produtos = await produtoService.findNomeProdutosService();
+
+        if(produtos.length === 0){
+            return res.status(404).send({message: "Não há produtos cadastrados"});
+        }
+
+        res.send({
+            results: produtos.map((item)=> ({
+                id: item._id,
+                nome: item.nome
+            }))
+        });
+    } catch(err){
+        res.status(500).send({message: err.message});
+    }
+};
+
+//DELETE por ID
+const deleteProdutoById = async (req,res) => {
+    try{
+        const {id} = req.params;
+
+        if(!mongoose.Types.ObjectId.isValid(id)){
+            return res.status(400).send({
+                message: "ID invalido"
+            });
+        }
+        
+        const produto = await produtoService.deleteProdutoByIdService(id);
+
+        if (!produto){
+            return res.status(404).send({
+                message: "Produto não encontrado"
+            });
+        }
+
+        return res.status(200).send({
+            message: "Produto excluido com sucesso",
+            produto: {
+                id: produto._id,
+                nome: produto.nome
+            }
+        });
+    } catch (err) {
+        res.status(500).send({message: err.message});
+    }
+};
+
+//DELETE por Nome
+const deleteProdutoByNome = async (req, res) => {
+    try{
+        const {nome} = req.params;
+
+        const produto = await produtoService.deleteProdutoByNomeService(nome);
+
+        if(!produto){
+            return res.status(404).send({
+                message: "Produto não encontrado"
+            });
+        }
+
+        return res.status(200).send({
+            message: "Produto excluido com sucesso",
+            produto: {
+                id: produto._id,
+                nome: produto.nome
+            }
+        });
+    } catch (err) {
+        res.status(500).send({message: err.message})
+    }
+};
+
 //Manter..
 const findById = async (req, res) => {
     try {
@@ -142,4 +218,4 @@ const update = async (req, res) => {
     }
 };
 
-export default { createProduto, findAllProdutos, findById, searchByNome, update }
+export default { createProduto, findAllProdutos, findById, searchByNome, update, findNomeProdutos, deleteProdutoByNome, deleteProdutoById }

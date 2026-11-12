@@ -22,4 +22,15 @@ const updateService = async (nome, camposParaAtualizar) => {
     );
 };
 
-export default { createProdutoService, findAllProdutosService, findByIdService, searchByNomeService, updateService, findProdutoByNome };
+//Lista de NOME e ID dos produtos
+const findNomeProdutosService = () => Produto.find({}, {nome: 1});
+
+//Excluir produto por ID
+const deleteProdutoByIdService = (id) => Produto.findByIdAndDelete(id);
+
+//Excluir produto pelo nome
+const deleteProdutoByNomeService = (nome) => Produto.findOneAndDelete({
+    nome: {$regex: `^${nome}$`, $options: "i"}
+});
+
+export default { createProdutoService, findAllProdutosService, findByIdService, searchByNomeService, updateService, findProdutoByNome, deleteProdutoByIdService, deleteProdutoByNomeService, findNomeProdutosService };

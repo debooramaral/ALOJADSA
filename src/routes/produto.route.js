@@ -9,6 +9,9 @@ route.get("/", produtoController.findAllProdutos);
 route.get("/search", produtoController.searchByNome);
 //Rotas com parametros, deixar separado, pois dá confusão na hora de saber qual 'get' usar
 route.patch("/:nome", produtoController.update);
+route.get("/nomes", produtoController.findNomeProdutos); //Vem antes para evitar que o Express interprete /nomes como se fosse um ID
 route.get("/:id", produtoController.findById); //manter . . 
+route.delete("/nome/:nome", authMiddleware, produtoController.deleteProdutoByNome);
+route.delete("/:id", authMiddleware, produtoController.deleteProdutoById);
 
 export default route;
