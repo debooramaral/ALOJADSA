@@ -39,13 +39,34 @@ const createProduto = async (req, res) => {
 
 const findAllProdutos = async (req, res) => {
     try {
-        const produtos = await produtoService.findAllProdutosService();
+        const {limit, offset} = req.pagination; //middleware 
+
+        const produtos = await produtoService.findAllProdutosService(offset, limit);
+        const total = await produtoService.countProdutos()
+        const currentUrl = req.baseUrl;
+
+        //Criando a proxima pagina
+        const next = offset + limit;
+        //Operador Ternário, tipo pergunta
+        const nextUrl = next < total ? `${currentUrl}?limit=${limit}&offset=${next}` : null;
+        //Criando a pagina anterior
+        const previous = offset - limit < 0 ? null : offset - limit;
+        const previousUrl = previus != null ? `${currentUrl}?limit=${limit}&offset=${previous}` : null;
+
 
         if (produtos.length === 0) {
             return res.status(400).send({ message: "Não há produtos cadastrados" })
         }
 
-        res.send(produtos)
+        res.send({
+            nextUrl,
+            previousUrl,
+            limit,
+            offset,
+            total,
+
+            results: produtos
+        });
     } catch (err) {
         res.status(500).send({ message: err.message })
     }

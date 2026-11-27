@@ -80,7 +80,7 @@ const removeFromSacola = async (cpf, produtoId) => {
     return { user, itemIndex };
 };
 
-const viewSacola = async (cpf) => {
+const viewSacola = async (cpf, offset, limit) => {
     //Encontrar o usuário pelo CPF
     const user = await findUserByCpf(cpf);
     if (!user) throw new Error("Usuário não encontrado");
@@ -92,17 +92,27 @@ const viewSacola = async (cpf) => {
 
         return{
             produto: item.produto, preçoUnitario,
-            quantidade: item.quantidade, subtotal
+            quantidade: item.quantidade, 
+            totalItem: subtotal
         };
     });
 
     //Calcular quantidade total de produtos
     const totalItens = sacola.reduce((total, item) => total + item.quantidade, 0);
+    
+    //Seleciona os produtos correspondentes À pagina atual
+    const sacolaPaginada = sacola.slice(offset, offset + limit);
+    
+    //Calcular valor total da pagina atual
+    const totalSacola = sacolaPaginada.reduce((total, item) => total + item.totalItem, 0);
 
-    //Calcular valor total da sacola
-    const totalSacola = sacola.reduce((total, item) => total + item.subtotal, 0);
-
-    return {user, sacola, totalItens, totalSacola};
+    return {
+        user, 
+        sacola: sacolaPaginada, 
+        totalItens, 
+        totalSacola,
+        totalProdutos: sacola.length
+    };
 };
 
 export { addToSacola, removeFromSacola, viewSacola };

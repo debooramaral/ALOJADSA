@@ -2,7 +2,10 @@ import Produto from "../models/Produto.js";
 
 const createProdutoService = (body) => Produto.create(body);
 
-const findAllProdutosService = () => Produto.find();
+const findAllProdutosService = (offset, limit) => Produto.find().sort({_id: -1}).skip(offset).limit(limit);
+
+//conta-se quantos documentos temos nessa collection
+const countProdutos = () => Produto.countDocuments();
 
 const findByIdService = (id) => Produto.findById(id);
 
@@ -33,4 +36,4 @@ const deleteProdutoByNomeService = (nome) => Produto.findOneAndDelete({
     nome: {$regex: `^${nome}$`, $options: "i"}
 });
 
-export default { createProdutoService, findAllProdutosService, findByIdService, searchByNomeService, updateService, findProdutoByNome, deleteProdutoByIdService, deleteProdutoByNomeService, findNomeProdutosService };
+export default { createProdutoService, findAllProdutosService, findByIdService, searchByNomeService, updateService, findProdutoByNome, deleteProdutoByIdService, deleteProdutoByNomeService, findNomeProdutosService, countProdutos };

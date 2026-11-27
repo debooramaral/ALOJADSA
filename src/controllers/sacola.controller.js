@@ -45,10 +45,22 @@ const removeFromSacola = async (req, res) => {
 
 const viewSacola = async (req, res) => {
     const { cpf } = req.params; //CPF do usuário
-
+    
     try {
+        //Recebe os paramentros de paginação definidos pelo middleware
+        const {limit, offset} = req.pagination;
+        
         //Pega do service
-        const {user, sacola, totalItens, totalSacola} = await sacolaService.viewSacola(cpf);
+        const {user, sacola, totalItens, totalSacola, totalProdutos} = await sacolaService.viewSacola(cpf, offset, limit);
+        
+        const currentUrl = req.baseUrl;
+
+        //Criando a proxima pagina
+        const next = offset + limit;
+        const nextUrl = next < totalProdutos ? `${currentUrl}?limit=${limit}&offset=${next}` : null;
+        //Criando a pagina anterior
+        const previous = offset - limit < 0 ? null : offset - limit;
+        const previousUrl = previous != null ? `${currentUrl}?limit=${limit}&offset=${previous}` : null;
 
         //Detalhes do usuário e do produto
         res.status(200).send({
@@ -58,8 +70,16 @@ const viewSacola = async (req, res) => {
                 telefone: user.telefone,
                 email: user.email
             },
-            sacola, totalItens, totalSacola
-            });
+
+            nextUrl,
+            previousUrl,
+            limit,
+            offset,
+            totalProdutos,
+            sacola, 
+            totalItens, 
+            totalSacola
+        });
         
     } catch (err) {
         res.status(500).send({ message: err.message });

@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { addToSacola, removeFromSacola, viewSacola } from "../controllers/sacola.controller.js";
+import {pagination} from "../middlewares/pagination.middleware.js";
 
 const route = Router();
 
@@ -10,6 +11,6 @@ route.post("/sacola/:cpf", addToSacola);
 route.delete("/sacola/:cpf", removeFromSacola);
 
 //Visualizar sacola do usuário
-route.get("/sacola/:cpf", viewSacola);
+route.get("/sacola/:cpf", pagination, viewSacola);
 
 export default route;
