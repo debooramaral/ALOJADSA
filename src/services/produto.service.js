@@ -9,10 +9,13 @@ const countProdutos = () => Produto.countDocuments();
 
 const findByIdService = (id) => Produto.findById(id);
 
-//Tras array, uma lista de nomes
-const searchByNomeService = (nome) => Produto.find({
+//Tras array, uma lista de nomes e define a paginação 
+const searchByNomeService = (nome, offset, limit) => Produto.find({
     nome: { $regex: `${nome || ""}`, $options: "i" }
-});
+}).skip(offset).limit(limit);
+
+//Contagem de produtos a partir da pesquisa, sem paginação
+const countProdutosPorNome = (nome) => Produto.countDocuments({nome: {$regex: nome, $options: "i"}});
 
 //Traz apenas um item ou nulo, para lidar apenas com um documento
 const findProdutoByNome = (nome) => Produto.findOne({ nome });
@@ -36,4 +39,4 @@ const deleteProdutoByNomeService = (nome) => Produto.findOneAndDelete({
     nome: {$regex: `^${nome}$`, $options: "i"}
 });
 
-export default { createProdutoService, findAllProdutosService, findByIdService, searchByNomeService, updateService, findProdutoByNome, deleteProdutoByIdService, deleteProdutoByNomeService, findNomeProdutosService, countProdutos };
+export default { createProdutoService, findAllProdutosService, findByIdService, searchByNomeService, updateService, findProdutoByNome, deleteProdutoByIdService, deleteProdutoByNomeService, findNomeProdutosService, countProdutos, countProdutosPorNome };

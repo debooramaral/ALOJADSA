@@ -51,7 +51,7 @@ const findAllProdutos = async (req, res) => {
         const nextUrl = next < total ? `${currentUrl}?limit=${limit}&offset=${next}` : null;
         //Criando a pagina anterior
         const previous = offset - limit < 0 ? null : offset - limit;
-        const previousUrl = previus != null ? `${currentUrl}?limit=${limit}&offset=${previous}` : null;
+        const previousUrl = previous != null ? `${currentUrl}?limit=${limit}&offset=${previous}` : null;
 
 
         if (produtos.length === 0) {
@@ -174,23 +174,34 @@ const searchByNome = async (req, res) => {
     try {
         const { nome } = req.query;
 
-        const produto = await produtoService.searchByNomeService(nome);
+        const {limit, offset} = req.pagination; //middleware 
+
+        const produto = await produtoService.searchByNomeService(nome, offset, limit);
+
+        const total = await produtoService.countProdutos()
+        const currentUrl = req.baseUrl;
+
+        //Criando a proxima pagina
+        const next = offset + limit;
+        //Operador Ternário, tipo pergunta
+        const nextUrl = next < total ? `${currentUrl}?limit=${limit}&offset=${next}` : null;
+        //Criando a pagina anterior
+        const previous = offset - limit < 0 ? null : offset - limit;
+        const previousUrl = previous != null ? `${currentUrl}?limit=${limit}&offset=${previous}` : null;
 
         if (produto.length === 0) {
             return res.status(400).send({ message: "Não existe produto com este nome" });
         }
 
-        return res.send({
-            results: produto.map((item) => ({
-                id: item._id,
-                nome: item.nome,
-                preço: item.preço,
-                imagem: item.imagem,
-                tipo: item.tipo,
-                descriçao: item.descrição,
-            })),
-        });
+        res.send({
+            nextUrl,
+            previousUrl,
+            limit,
+            offset,
+            total,
 
+            results: produto
+        });
     } catch (err) {
         res.status(500).send({ message: err.message })
     }
