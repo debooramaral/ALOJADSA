@@ -17,14 +17,23 @@ const searchByNomeService = (nome, offset, limit) => Produto.find({
 //Contagem de produtos a partir da pesquisa, sem paginação
 const countProdutosPorNome = (nome) => Produto.countDocuments({nome: {$regex: nome, $options: "i"}});
 
-//Traz apenas um item ou nulo, para lidar apenas com um documento
-const findProdutoByNome = (nome) => Produto.findOne({ nome });
+// Busca todos os produtos que contenham a palavra informada
+const findProdutosByNome = (nome) => Produto.find({ nome: { $regex: nome, $options: "i"}}, {nome: 1});
+
+//Atualiza produto pelo id
+const updateByIdService = (id, camposParaAtualizar) => {
+    return Produto.findByIdAndUpdate(
+        id,
+        {$set: camposParaAtualizar},
+        {new: true, runValidators: true}
+    );
+};
 
 const updateService = async (nome, camposParaAtualizar) => {
-    await Produto.findOneAndUpdate(
-        { nome },
+    return await Produto.findOneAndUpdate(
+        { nome: { $regex: nome, $options: "i"} },
         { $set: camposParaAtualizar },
-        { new: true }
+        { new: true, runValidators: true }
     );
 };
 
@@ -39,4 +48,4 @@ const deleteProdutoByNomeService = (nome) => Produto.findOneAndDelete({
     nome: {$regex: `^${nome}$`, $options: "i"}
 });
 
-export default { createProdutoService, findAllProdutosService, findByIdService, searchByNomeService, updateService, findProdutoByNome, deleteProdutoByIdService, deleteProdutoByNomeService, findNomeProdutosService, countProdutos, countProdutosPorNome };
+export default { createProdutoService, findAllProdutosService, findByIdService, searchByNomeService, updateService, findProdutosByNome, deleteProdutoByIdService, deleteProdutoByNomeService, findNomeProdutosService, countProdutos, countProdutosPorNome,updateByIdService };

@@ -212,35 +212,70 @@ const update = async (req, res) => {
     try {
         const { nome, preço, imagem, tipo, descriçao } = req.body;
 
-        const nomeParam = req.params.nome; //colocaro nome certinho cadastrado
+        //recebe o nome ou ID informado na URL
+        const identificadorNomeouId = req.params.identificador; 
 
-        //Buscar no banco
-        const produto = await produtoService.findProdutoByNome(nomeParam);
-        if (!produto) {
-            return res.status(400).send({ message: "Produto não encontrado" });
+        //Identifica se o parâmetro recebido é um ID válido
+        const ehId = mongoose.Types.ObjectId.isValid(identificadorNomeouId);
+
+        let produto;
+
+        if (ehId){
+            //Busca o produto pelo ID
+            produto = await produtoService.findByIdService(identificadorNomeouId);
+
+            if(!produto){
+                return res.status(404).send({message: "Produto não encontrado"});
+            }
+        } else {
+            //Busca produtos que contenham o nome informado
+            const produtos = await produtoService.findProdutosByNome(identificadorNomeouId);
+
+            //Verifica se a busca encontrou mais de um produto
+            if(produtos.length > 1){
+                return res.status(409).send({
+                    message: "mais de um produto encontrado, escolha pelo ID",
+                    produtos: produtos.map(produto => ({
+                        _id: produto._id,
+                        nome: produto.nome
+                    }))
+                });
+            }
+
+            //Verifica se a busca encontrou algum produto
+            if(produtos.length === 0){
+                return res.status(404).send({message: "Produto não encontrado"});
+            }
+
+            //Selecione o único produto encontrado
+            produto = produtos[0];
         }
 
-        //Verificar se os valores enviados são iguais aos armazenados
+        //Verificar se algum campo foi enviado e possui valor diferente
         const NaoAlterado =
-            (nome === produto.nome) &&
-            (preço === produto.preço) &&
-            (imagem === produto.imagem) &&
-            (tipo === produto.tipo) &&
-            (descriçao === produto.descriçao);
+            (nome === undefined || nome === produto.nome) &&
+            (preço === undefined || preço === produto.preço) &&
+            (imagem === undefined || imagem === produto.imagem) &&
+            (tipo === undefined || tipo === produto.tipo) &&
+            (descriçao === undefined || descriçao === produto.descriçao);
         if (NaoAlterado) {
             return res.status(400).send({ message: "Nenhuma alteração feita. Atualize pelo menos um campo" });
         }
 
-        //Filtrar apenas os campos que precisam ser atualizados
+        //Filtrar apenas os enviados que possuem valores diferentes dos atuais
         const camposParaAtualizar = {};
-        if (nome !== produto.nome) camposParaAtualizar.nome = nome;
-        if (preço !== produto.preço) camposParaAtualizar.preço = preço;
-        if (imagem !== produto.imagem) camposParaAtualizar.imagem = imagem;
-        if (tipo !== produto.tipo) camposParaAtualizar.tipo = tipo;
-        if (descriçao !== produto.descriçao) camposParaAtualizar.descriçao = descriçao;
+        if (nome !== undefined && nome !== produto.nome) camposParaAtualizar.nome = nome;
+        if (preço !== undefined && preço !== produto.preço) camposParaAtualizar.preço = preço;
+        if (imagem !== undefined && imagem !== produto.imagem) camposParaAtualizar.imagem = imagem;
+        if (tipo !== undefined && tipo !== produto.tipo) camposParaAtualizar.tipo = tipo;
+        if (descriçao !== undefined && descriçao !== produto.descriçao) camposParaAtualizar.descriçao = descriçao;
 
-        //Atualizar os dados do produto
-        await produtoService.updateService(nomeParam, camposParaAtualizar);
+        //Atualiza o produto pelo ID ou pelo nome
+        if(ehId){
+            await produtoService.updateByIdService(identificadorNomeouId, camposParaAtualizar);
+        } else {
+            await produtoService.updateService(identificadorNomeouId, camposParaAtualizar);
+        }
 
         res.send({ message: "Produto Atualizado" });
 
